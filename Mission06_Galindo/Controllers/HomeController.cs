@@ -22,19 +22,93 @@ public class HomeController : Controller
     {
         return View();
     }
-    
+
     [HttpGet]
     public IActionResult AddMovies()
     {
-        return View();
+        ViewBag.Categories = _context.Categories
+            .OrderBy(x => x.CategoryName)
+            .ToList();
+        
+        return View("AddMovies", new Movie());
     }
     
     [HttpPost]
-    public IActionResult AddMovies(AddMovie response)
+    public IActionResult AddMovies(Movie response)
     {
-        _context.Movies.Add(response); //Add record to the database
-        _context.SaveChanges();
+        if (ModelState.IsValid) //Checks validation
+        {
+            _context.Movies.Add(response); //Add record to the database
+            _context.SaveChanges();
         
-        return View("Confirmation", response);
+            return View("Confirmation", response);
+        }
+        else //Invalid data
+        {
+            ViewBag.Categories = _context.Categories
+                .OrderBy(x => x.CategoryName)
+                .ToList();
+            
+            return View(response);
+        }
+    }
+
+    public IActionResult MovieList()
+    {
+        var movies = _context.Movies
+            .OrderBy(x => x.Title).ToList();
+        
+        return View(movies);
+    }
+    
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var recordToEdit = _context.Movies
+            .Single(x => x.MovieId == id);
+            
+        ViewBag.Categories = _context.Categories
+            .OrderBy(x => x.CategoryName)
+            .ToList();
+        
+        return View("AddMovies", recordToEdit); //Uses AddMovies view to have an Edit/Update method
+    }
+    
+    [HttpPost]
+    public IActionResult Edit(Movie updatedInfo)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Update(updatedInfo);
+            _context.SaveChanges();
+
+            return RedirectToAction("MovieList");
+        }
+        else //Invalid data
+        {
+            ViewBag.Categories = _context.Categories
+                .OrderBy(x => x.CategoryName)
+                .ToList();
+            
+            return View("AddMovies", updatedInfo);
+        }
+    }
+    
+    [HttpGet]
+    public IActionResult Delete(int id)
+    {
+        var recordToDelete = _context.Movies
+            .Single(x => x.MovieId == id);
+
+        return View(recordToDelete);
+    }
+
+    [HttpPost]
+    public IActionResult Delete(Movie movie)
+    {
+        _context.Movies.Remove(movie);
+        _context.SaveChanges();
+
+        return RedirectToAction("MovieList");
     }
 }

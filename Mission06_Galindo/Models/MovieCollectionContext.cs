@@ -11,6 +11,7 @@ namespace Mission06_Galindo.Models
         {
         }
 
-        public DbSet<AddMovie> Movies { get; set; }
+        public DbSet<Movie> Movies { get; set; }
+        public DbSet<Category> Categories { get; set; }
     }
 }
